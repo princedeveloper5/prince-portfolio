@@ -85,7 +85,7 @@ Netlify builds the React site from `netlify.toml` and forwards `/api/*` and `/up
 
 1. Create a Turso database and authentication token. Keep `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` handy.
 2. Create a Supabase project. Keep its root project URL and server-only Secret API key handy. The API creates the public `portfolio-uploads` bucket for images.
-3. In Render, create a Blueprint from this GitHub repository using `render.yaml`. Set the Turso and Supabase values, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` (at least 12 characters). Render generates `JWT_SECRET`. The API service should be `https://prince-portfolio-api.onrender.com`; update `netlify.toml` if Render gives it another URL.
+3. In Render, create a Blueprint from this GitHub repository using `render.yaml`. Set the Turso and Supabase values, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` (at least 12 characters). Render generates `JWT_SECRET`. The API service URL is `https://prince-portfolio-api-t8d8.onrender.com`; update `netlify.toml` if Render gives it another URL.
 4. In Netlify, import this repository. Netlify reads the build command and publish folder from `netlify.toml`. Deploy the site and note its `https://<site-name>.netlify.app` URL.
 5. In the Render API environment, set both `APP_URL` and `CORS_ORIGINS` to the Netlify site URL. For a custom domain, add that exact origin to `CORS_ORIGINS` too. Redeploy the API after saving these values.
 6. Wait for `https://<site-name>.netlify.app/api/health` to return `{"ok":true}`. To migrate the existing local content, copy `.env.example` to `.env`, fill in the same Turso and Supabase values, then run `npm run db:migrate:turso` once from the project root. Do not commit `.env`.

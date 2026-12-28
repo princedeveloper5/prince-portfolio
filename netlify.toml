@@ -4,13 +4,13 @@
 
 [[redirects]]
   from = "/api/*"
-  to = "https://prince-portfolio-api.onrender.com/api/:splat"
+  to = "https://prince-portfolio-api-t8d8.onrender.com/api/:splat"
   status = 200
   force = true
 
 [[redirects]]
   from = "/uploads/*"
-  to = "https://prince-portfolio-api.onrender.com/uploads/:splat"
+  to = "https://prince-portfolio-api-t8d8.onrender.com/uploads/:splat"
   status = 200
   force = true
 
