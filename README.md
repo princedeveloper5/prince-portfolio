@@ -79,16 +79,16 @@ npm run preview
 
 Local development stores data in `portfolio.db` and uploaded images in `server/uploads`. The hosted setup below uses Turso and Supabase so data survives restarts on a free API host.
 
-## Free hosted backend
+## Netlify frontend and persistent backend
 
-Vercel serves the frontend and forwards `/api/*` and `/uploads/*` to the Express service on Render. Render's free web service has an ephemeral filesystem and sleeps after inactivity, so the API stores its database in Turso and its uploaded images in Supabase Storage. Both services have free plans; free tiers have usage limits, and Render may take up to a minute to wake after it has been idle. See [Render's free service limits](https://render.com/docs/free) and [Supabase's free plan](https://supabase.com/pricing).
+Netlify builds the React site from `netlify.toml` and forwards `/api/*` and `/uploads/*` to the Express API on Render. The API stores data in Turso and uploaded images in Supabase Storage so it can survive Render restarts.
 
-1. Create a Turso database and an authentication token. Keep `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` handy.
-2. Create a Supabase project. Keep its root project URL (for example, `https://your-project.supabase.co`, without `/rest/v1`) and server-only Secret API key (`sb_secret_...`) handy. Never put this key in frontend code or commit it. The API creates a public `portfolio-uploads` bucket automatically for portfolio images.
-3. In Render, create a Blueprint from this GitHub repository and apply `render.yaml`. Enter the Turso and Supabase values when Render prompts for the service's environment, then set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (at least 12 characters). Render generates `JWT_SECRET`.
-4. Confirm the Render URL is `https://prince-portfolio-api.onrender.com`. If it differs, update the API and uploads destinations in `vercel.json`.
-5. Deploy these changes through GitHub so Vercel picks up `vercel.json`.
-6. After Render has started and `/api/health` responds, copy `.env.example` to `.env`, fill in the same Turso and Supabase values, then run `npm run db:migrate:turso` once to copy the current `portfolio.db` and files in `server/uploads` to the hosted services. Run it from the project root; do not commit `.env`.
-7. Check `https://prince-portfolio-panta6.vercel.app/api/health`, then sign in at `/admin/login`.
+1. Create a Turso database and authentication token. Keep `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` handy.
+2. Create a Supabase project. Keep its root project URL and server-only Secret API key handy. The API creates the public `portfolio-uploads` bucket for images.
+3. In Render, create a Blueprint from this GitHub repository using `render.yaml`. Set the Turso and Supabase values, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` (at least 12 characters). Render generates `JWT_SECRET`. The API service should be `https://prince-portfolio-api.onrender.com`; update `netlify.toml` if Render gives it another URL.
+4. In Netlify, import this repository. Netlify reads the build command and publish folder from `netlify.toml`. Deploy the site and note its `https://<site-name>.netlify.app` URL.
+5. In the Render API environment, set both `APP_URL` and `CORS_ORIGINS` to the Netlify site URL. For a custom domain, add that exact origin to `CORS_ORIGINS` too. Redeploy the API after saving these values.
+6. Wait for `https://<site-name>.netlify.app/api/health` to return `{"ok":true}`. To migrate the existing local content, copy `.env.example` to `.env`, fill in the same Turso and Supabase values, then run `npm run db:migrate:turso` once from the project root. Do not commit `.env`.
+7. Sign in at `https://<site-name>.netlify.app/admin/login` with the configured administrator account.
 
-The migration preserves the existing SQLite content and uploads. For an existing administrator, use that account's current email and password to sign in after migration. Free hosted services can pause or sleep after inactivity, and their quotas and terms can change.
+The migration copies the current `portfolio.db` content and files in `server/uploads` to the hosted services. Keep the Turso and Supabase credentials and all admin secrets in provider environment settings, never in frontend variables or Git. Render's free web service may sleep when idle, so the first API request can take longer to respond.

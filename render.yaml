@@ -12,9 +12,9 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: APP_URL
-        value: https://prince-portfolio-panta6.vercel.app
+        value: https://princebuk.netlify.app
       - key: CORS_ORIGINS
-        value: https://prince-portfolio-panta6.vercel.app
+        value: https://princebuk.netlify.app
       - key: ADMIN_EMAIL
         sync: false
       - key: ADMIN_PASSWORD
