@@ -42,7 +42,7 @@ if (!JWT_SECRET) {
   }
 }
 
-const mailer = process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS
+const smtpMailer = process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS
   ? nodemailer.createTransport({
       host: process.env.SMTP_HOST,
       port: Number(process.env.SMTP_PORT || 587),
@@ -50,6 +50,40 @@ const mailer = process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMT
       auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
     })
   : null;
+const resendApiKey = process.env.RESEND_API_KEY?.trim();
+const emailConfigured = Boolean(resendApiKey || smtpMailer);
+
+async function sendEmail(message) {
+  if (resendApiKey) {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${resendApiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: process.env.RESEND_FROM || 'onboarding@resend.dev',
+        to: Array.isArray(message.to) ? message.to : [message.to],
+        subject: message.subject,
+        ...(message.text ? { text: message.text } : {}),
+        ...(message.html ? { html: message.html } : {}),
+        ...(message.replyTo ? { reply_to: message.replyTo } : {}),
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = new Error(result.message || `Resend API request failed (${response.status})`);
+      error.status = 502;
+      throw error;
+    }
+    return result;
+  }
+  if (smtpMailer) return smtpMailer.sendMail(message);
+  const error = new Error('Email delivery is not configured. Set RESEND_API_KEY and RESEND_FROM on the server.');
+  error.status = 503;
+  throw error;
+}
 
 // ---- Paths (always relative to THIS file, never to process.cwd()) ----
 const DB_PATH = process.env.TURSO_DATABASE_URL ? 'Turso/libSQL' : path.resolve(process.env.DATABASE_PATH || path.join(__dirname, '..', 'portfolio.db'));
@@ -591,8 +625,8 @@ const hashEmailCode = (userId, purpose, code) => crypto
   .digest('hex');
 
 async function sendEmailCode(user, purpose) {
-  if (!mailer) {
-    const error = new Error('Email verification is not configured. Set SMTP_HOST, SMTP_USER, and SMTP_PASS, then restart the server.');
+  if (!emailConfigured) {
+    const error = new Error('Email verification is not configured. Set RESEND_API_KEY and RESEND_FROM on the server.');
     error.status = 503;
     throw error;
   }
@@ -603,8 +637,8 @@ async function sendEmailCode(user, purpose) {
     id, user.id, purpose, hashEmailCode(user.id, purpose, code), Date.now() + 10 * 60 * 1000,
   ]);
   try {
-    await mailer.sendMail({
-      from: process.env.SMTP_FROM || process.env.SMTP_USER,
+    await sendEmail({
+      from: process.env.RESEND_FROM || process.env.SMTP_FROM || process.env.SMTP_USER,
       to: user.email,
       subject: purpose === 'login' ? 'Your portfolio admin sign-in code' : 'Verify two-factor authentication',
       text: `Your verification code is ${code}. It expires in 10 minutes. If you did not request this code, you can ignore this email.`,
@@ -687,7 +721,7 @@ app.post('/api/login/verify', limitRequests({ windowMs: 15 * 60 * 1000, max: 12,
 
 app.get('/api/security/2fa', requireAuth, asyncRoute(async (req, res) => {
   const user = await get('SELECT email, mfa_enabled FROM users WHERE id = ?', [req.user.id]);
-  res.json({ enabled: Boolean(user?.mfa_enabled), emailConfigured: Boolean(mailer), email: user?.email || '' });
+  res.json({ enabled: Boolean(user?.mfa_enabled), emailConfigured, email: user?.email || '' });
 }));
 
 app.post('/api/security/2fa/setup', requireAuth, limitRequests({ windowMs: 15 * 60 * 1000, max: 5, message: 'Too many verification codes requested. Try again later.' }), asyncRoute(async (req, res) => {
@@ -718,7 +752,7 @@ app.post('/api/security/2fa/disable', requireAuth, asyncRoute(async (req, res) =
 app.post('/api/password-reset/request', limitRequests({ windowMs: 15 * 60 * 1000, max: 5, message: 'Too many reset requests. Try again later.' }), asyncRoute(async (req, res) => {
   const email = String(req.body?.email || '').toLowerCase().trim();
   if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'Enter a valid email address' });
-  if (!mailer) return res.status(503).json({ error: 'Password reset email is not configured. Set SMTP_HOST, SMTP_USER, and SMTP_PASS on the server.' });
+  if (!emailConfigured) return res.status(503).json({ error: 'Password reset email is not configured. Set RESEND_API_KEY and RESEND_FROM on the server.' });
 
   const user = await get('SELECT id, email FROM users WHERE email = ?', [email]);
   if (user) {
@@ -728,8 +762,8 @@ app.post('/api/password-reset/request', limitRequests({ windowMs: 15 * 60 * 1000
     await run('INSERT OR REPLACE INTO password_reset_tokens (user_id, token_hash, expires_at) VALUES (?, ?, ?)', [user.id, tokenHash, expiresAt]);
     const resetUrl = `${APP_URL.replace(/\/$/, '')}/#/admin/reset-password?token=${token}`;
     try {
-      await mailer.sendMail({
-        from: process.env.SMTP_FROM || process.env.SMTP_USER,
+      await sendEmail({
+        from: process.env.RESEND_FROM || process.env.SMTP_FROM || process.env.SMTP_USER,
         to: user.email,
         subject: 'Reset your portfolio admin password',
         text: `Use this link within 30 minutes to reset your password: ${resetUrl}`,
@@ -1083,10 +1117,10 @@ app.post('/api/messages', limitRequests({ windowMs: 15 * 60 * 1000, max: 6, mess
   );
   const row = await get('SELECT * FROM messages WHERE id = ?', [info.lastID]);
   let emailNotificationSent = false;
-  if (mailer && process.env.CONTACT_TO) {
+  if (emailConfigured && process.env.CONTACT_TO) {
     try {
-      await mailer.sendMail({
-        from: process.env.SMTP_FROM || process.env.SMTP_USER,
+      await sendEmail({
+        from: process.env.RESEND_FROM || process.env.SMTP_FROM || process.env.SMTP_USER,
         to: process.env.CONTACT_TO,
         replyTo: cleanEmail,
         subject: `Portfolio message: ${String(subject || 'New inquiry').trim()}`,
@@ -1128,27 +1162,25 @@ app.delete('/api/messages/:id', requireAuth, asyncRoute(async (req, res) => {
 
 // ---- Email notification status / test (never exposes credentials) ----
 app.get('/api/email/status', requireAuth, asyncRoute(async (req, res) => {
-  const configured = Boolean(mailer && process.env.CONTACT_TO);
+  const configured = Boolean(emailConfigured && process.env.CONTACT_TO);
   res.json({
     configured,
     contactTo: process.env.CONTACT_TO || null,
-    host: process.env.SMTP_HOST || null,
-    port: Number(process.env.SMTP_PORT || 587),
-    secure: process.env.SMTP_SECURE === 'true',
-    from: process.env.SMTP_FROM || process.env.SMTP_USER || null,
+    provider: resendApiKey ? 'resend' : smtpMailer ? 'smtp' : null,
+    from: process.env.RESEND_FROM || process.env.SMTP_FROM || process.env.SMTP_USER || null,
   });
 }));
 
 app.post('/api/email/test', requireAuth, asyncRoute(async (req, res) => {
-  if (!mailer) {
-    return res.status(503).json({ error: 'SMTP is not configured. Set SMTP_HOST, SMTP_USER and SMTP_PASS in .env, then restart the server.' });
+  if (!emailConfigured) {
+    return res.status(503).json({ error: 'Email is not configured. Set RESEND_API_KEY and RESEND_FROM on the server.' });
   }
   if (!process.env.CONTACT_TO) {
     return res.status(503).json({ error: 'CONTACT_TO is not set in .env, so there is no address to notify.' });
   }
   try {
-    await mailer.sendMail({
-      from: process.env.SMTP_FROM || process.env.SMTP_USER,
+    await sendEmail({
+      from: process.env.RESEND_FROM || process.env.SMTP_FROM || process.env.SMTP_USER,
       to: process.env.CONTACT_TO,
       subject: 'Portfolio: test notification',
       text: `This is a test email from your portfolio server.\n\nIf you are reading it, email notifications are working.\nSent at ${new Date().toISOString()}`,

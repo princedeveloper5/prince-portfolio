@@ -40,7 +40,16 @@ To reset the password for an existing admin, stop the API server and start it on
 
 ## Password reset email
 
-Password reset links are single-use and expire after 30 minutes. Configure SMTP on the API server to enable delivery:
+Password reset links are single-use and expire after 30 minutes. For Render Free, configure Resend's HTTPS API on the API server because outbound SMTP ports are blocked:
+
+```text
+RESEND_API_KEY=re_your_resend_api_key
+RESEND_FROM=onboarding@resend.dev
+```
+
+The `onboarding@resend.dev` sender is for testing and Resend only delivers it to the email address on your Resend account. To send from other addresses, verify a domain you own in Resend and set `RESEND_FROM` to an address on that verified domain. The backend sends through Resend's email API over HTTPS.
+
+For local development or a paid host that permits SMTP, SMTP remains available as a fallback:
 
 ```powershell
 $env:SMTP_HOST = 'smtp.example.com'
@@ -53,7 +62,7 @@ $env:APP_URL = 'https://your-portfolio.example.com'
 npm run server
 ```
 
-`SMTP_FROM` defaults to `SMTP_USER`. Set `APP_URL` to the public site origin before sending reset links from a deployed site. Without SMTP values, the reset form reports that email delivery is not configured.
+`SMTP_FROM` defaults to `SMTP_USER`. Set `APP_URL` to the public site origin before sending reset links from a deployed site. If neither Resend nor SMTP is configured, the reset form reports that email delivery is not configured.
 
 To email new contact form submissions, also set `$env:CONTACT_TO` to the inbox that should receive them. Messages are saved to the admin inbox even if SMTP is not configured or the notification email fails. Never commit SMTP credentials or JWT secrets.
 
