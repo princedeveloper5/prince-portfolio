@@ -78,7 +78,24 @@ app.use('/api', (req, res, next) => {
   res.set('Cache-Control', 'no-store');
   next();
 });
-if (!cloudStorage.enabled) app.use('/uploads', express.static(UPLOAD_DIR));
+// Serve the optimized .webp sibling when one exists for a referenced
+// .png/.jpg upload: old URLs (DB rows, cached pages) keep working while the
+// browser downloads the ~10x smaller file. Content-Type follows the file
+// actually served, so images render correctly.
+if (!cloudStorage.enabled) {
+  app.use('/uploads', (req, res, next) => {
+    const match = /\.(png|jpe?g)$/i.exec(req.path);
+    if (match) {
+      const basePath = req.path.slice(0, match.index);
+      const webpPath = `${basePath}.webp`;
+      if (fs.existsSync(path.join(UPLOAD_DIR, decodeURIComponent(webpPath)))) {
+        req.url = req.url.replace(req.path, webpPath);
+      }
+    }
+    next();
+  });
+  app.use('/uploads', express.static(UPLOAD_DIR));
+}
 
 const requestBuckets = new Map();
 function limitRequests({ windowMs, max, message }) {
@@ -1009,23 +1026,32 @@ app.put('/api/about', requireAuth, handleUploads, asyncRoute(async (req, res) =>
 
 // ---------- messages (POST is public — it's the contact form) ----------
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Returns true (domain accepts mail), false (domain definitively cannot),
+// or null (the check could not run — DNS unreachable, timeout, resolver error).
+// A transient DNS failure must never block a real visitor from writing in, so
+// only a definitive "no" rejects the submission.
 const emailDomainAcceptsMail = async (email) => {
   const domain = domainToASCII(String(email).trim().split('@').pop().toLowerCase());
   if (!domain) return false;
   try {
     const records = await dns.resolveMx(domain);
-    return records.some((record) => record.exchange && record.exchange !== '.');
+    if (records.some((record) => record.exchange && record.exchange !== '.')) return true;
+    // Null MX (RFC 7505) means the domain explicitly accepts no mail.
+    if (records.length > 0) return false;
+    // No MX records: fall through to the A/AAAA check below.
   } catch (error) {
-    if (error.code === 'ENODATA') {
-      // A domain without MX records can still receive mail via its A/AAAA record.
-      try { return (await dns.lookup(domain, { all: true })).length > 0; }
-      catch (lookupError) {
-        if (lookupError.code === 'ENOTFOUND') return false;
-        throw lookupError;
-      }
+    if (error.code !== 'ENODATA') {
+      console.warn('[mail] sender domain MX check unavailable:', error.code || error.message);
+      return null;
     }
-    if (error.code === 'ENOTFOUND') return false;
-    throw error;
+  }
+  // A domain without MX records can still receive mail via its A/AAAA record.
+  try {
+    return (await dns.lookup(domain, { all: true })).length > 0;
+  } catch (lookupError) {
+    if (lookupError.code === 'ENOTFOUND') return false;
+    console.warn('[mail] sender domain lookup unavailable:', lookupError.code || lookupError.message);
+    return null;
   }
 };
 const isHttpUrl = (value) => {
@@ -1043,14 +1069,13 @@ app.post('/api/messages', limitRequests({ windowMs: 15 * 60 * 1000, max: 6, mess
     return res.status(400).json({ error: 'One or more message fields are too long.' });
   }
 
-  let emailDomainIsReachable;
-  try {
-    emailDomainIsReachable = await emailDomainAcceptsMail(cleanEmail);
-  } catch (error) {
-    console.warn('[mail] sender domain verification unavailable:', error.code || error.message);
-    return res.status(503).json({ error: 'We could not verify this email domain right now. Please try again shortly.' });
+  // null = the DNS check could not run (resolver down, timeout). Treat that as
+  // "unknown" and accept the message: losing a spam message is better than
+  // silently blocking real visitors whenever DNS hiccups.
+  const emailDomainIsReachable = await emailDomainAcceptsMail(cleanEmail);
+  if (emailDomainIsReachable === false) {
+    return res.status(400).json({ error: 'This email domain cannot receive mail. Please check the address and try again.' });
   }
-  if (!emailDomainIsReachable) return res.status(400).json({ error: 'This email domain cannot receive mail. Please check the address and try again.' });
 
   const info = await run(
     'INSERT INTO messages (name, email, subject, message, read) VALUES (?, ?, ?, ?, 0)',
