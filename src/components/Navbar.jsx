@@ -120,9 +120,9 @@ export default function Navbar() {
           </Link>
 
           <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
-            {primaryLinks.map(({ name, path, Icon }) => (
+            {primaryLinks.map(({ name, path }, index) => (
               <NavLink key={name} to={path} end={path === '/'} className={linkClass}>
-                <Icon size={16} aria-hidden="true" />
+                <span className="nav-number" aria-hidden="true">0{index + 1}</span>
                 <span>{name}</span>
               </NavLink>
             ))}

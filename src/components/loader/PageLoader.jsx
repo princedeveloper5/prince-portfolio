@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import Logo from '../Logo'
 import './PageLoader.css'
 
 const STATUS_MESSAGES = [
@@ -78,9 +77,9 @@ export default function PageLoader({ ready = false, error = null, onRetry }) {
 
       <div className="page-loader__content">
         <div className="page-loader__monogram" aria-hidden="true">
-          <div className="page-loader__ring" />
-          <div className="page-loader__shine" />
-          <Logo className="page-loader__logo" />
+          <svg className="loader-symbol" viewBox="0 0 64 64" fill="none">
+            <path d="M14 45V19l18 17 18-17v26" pathLength="1" />
+          </svg>
         </div>
 
         <div className="page-loader__brand">

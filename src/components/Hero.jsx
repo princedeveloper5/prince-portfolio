@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowDown, ArrowUpRight, Code2, Mail, MapPin } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, Mail } from 'lucide-react'
 import { FaFacebookF, FaGithub, FaInstagram, FaLinkedinIn } from 'react-icons/fa'
 import { api, isOfflineError } from '../api.js'
 import { SITE_CONTACT } from '../siteConfig.js'
@@ -66,13 +66,9 @@ export default function Hero() {
 
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16">
         <div className="relative z-10 order-1">
-          <div className="hero-rise mb-7 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-semibold uppercase tracking-[0.18em] text-gray-400 sm:text-sm" style={{ '--hero-delay': '30ms' }}>
-            <span className="h-px w-8 bg-electric-400" aria-hidden="true" />
-            <Code2 className="h-4 w-4 shrink-0 text-electric-400" aria-hidden="true" />
+          <div className="hero-rise hero-kicker mb-7 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-semibold uppercase tracking-[0.18em] text-gray-400 sm:text-sm" style={{ '--hero-delay': '30ms' }}>
+            <span className="hero-index" aria-hidden="true">01 / INTRO</span>
             <span>{content.title}</span>
-            <span className="text-gray-500" aria-hidden="true">/</span>
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-electric-400" aria-hidden="true" />
-            <span>{location}</span>
           </div>
 
           <h1 className="max-w-4xl font-bold leading-[1.04] tracking-tight">

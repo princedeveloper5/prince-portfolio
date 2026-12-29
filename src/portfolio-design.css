@@ -1,0 +1,163 @@
+/* Portfolio identity */
+.portfolio-mark { color: #ff927b; --mark-ink: #271c30; }
+
+/* A single drawing mark introduces the portfolio. */
+.page-loader[data-state] { background: #211a28; }
+.page-loader .page-loader__bg { background: #211a28; animation: none; }
+.page-loader .page-loader__glow { display: none; }
+.page-loader[data-state='loading'] .page-loader__brand,
+.page-loader[data-state='loading'] .page-loader__progress,
+.page-loader[data-state='loading'] .page-loader__status { display: none; }
+.page-loader .page-loader__content { animation: none; }
+.page-loader .page-loader__monogram { width: 88px; height: 88px; animation: none; }
+.loader-symbol { width: 100%; height: 100%; overflow: visible; }
+.loader-symbol path {
+  stroke: #ff927b;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: mark-draw 1500ms cubic-bezier(.65,0,.35,1) infinite;
+}
+@keyframes mark-draw {
+  0% { stroke-dashoffset: 1; opacity: .45; }
+  55%, 78% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: -1; opacity: .45; }
+}
+
+/* Shared public navigation and page surfaces */
+.page-enter:has(.nav-shell) { --paper: #f4e5d7; --muted: #c0adb9; }
+.page-enter:has(.nav-shell) .nav-shell {
+  border-color: rgba(255,146,123,.22);
+  background: rgba(33,26,40,.96);
+}
+.page-enter:has(.nav-shell) .nav-link { border-radius: 999px; }
+.page-enter:has(.nav-shell) .nav-number {
+  font-family: ui-monospace, monospace;
+  font-size: .62rem;
+  color: #bc827b;
+}
+.page-enter:has(.nav-shell) .nav-shell .nav-contact {
+  background: #ff927b;
+  color: #271c30;
+}
+.page-enter:has(.nav-shell) .nav-shell .nav-contact:hover { background: #ffb29c; }
+.page-enter:has(.nav-shell) .nav-link.is-active {
+  background: rgba(255,146,123,.13);
+  color: #ffab97;
+}
+.page-enter:has(.nav-shell) .nav-icon-button { border-radius: 50%; }
+.page-enter:has(.nav-shell) h1,
+.page-enter:has(.nav-shell) h2 { letter-spacing: -.045em; }
+.page-enter:has(.nav-shell) .btn-primary,
+.page-enter:has(.nav-shell) .btn-secondary { border-radius: 999px; padding: .85rem 1.45rem; }
+.page-enter:has(.nav-shell) .project-card {
+  border-radius: 1rem;
+  border-color: rgba(255,146,123,.23);
+  box-shadow: none;
+}
+.page-enter:has(.nav-shell) .project-card__image {
+  background: linear-gradient(140deg, #714758, #35263a);
+}
+.page-enter:has(.nav-shell) .stats-panel {
+  border-radius: 1rem;
+  border-color: rgba(255,146,123,.25);
+}
+.page-enter:has(.nav-shell) .contact-cta {
+  background: linear-gradient(125deg, #3b293c, #211a28);
+  border-color: rgba(255,146,123,.3);
+}
+.page-enter:has(.nav-shell) .section-heading h2,
+.page-enter:has(.nav-shell) .about-preview h2 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+}
+.page-enter:has(.nav-shell) .tech-strip a { border-radius: .5rem; }
+.page-enter:has(.nav-shell) .site-footer { border-top: 2px solid rgba(255,146,123,.35); }
+
+/* The opening spread */
+.page-enter:has(.nav-shell) .home-hero {
+  min-height: 0;
+  padding-top: clamp(8rem, 13vw, 11rem);
+  padding-bottom: clamp(4rem, 8vw, 7rem);
+  background: radial-gradient(ellipse at 90% 30%, rgba(157,78,89,.22), transparent 42%), #211a28;
+}
+.home-hero .hero-grid {
+  background-image: linear-gradient(rgba(255,146,123,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(255,146,123,.055) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: linear-gradient(to bottom, transparent, black 20%, transparent 95%);
+}
+.home-hero h1 > span:first-child {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.6rem, 3vw, 2.6rem);
+  font-weight: 400;
+  color: #f4e5d7;
+}
+.home-hero h1 > span:last-child {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(3.5rem, 7.5vw, 7rem);
+  font-weight: 400;
+  line-height: .98;
+  color: #ffb29c;
+}
+.home-hero .hero-visual { max-width: 410px; }
+.home-hero .hero-visual::before {
+  content: 'PORTRAIT / 01';
+  bottom: -1.4rem;
+  right: 0;
+  color: #ffad98;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+.home-hero .hero-visual > div:nth-child(2) {
+  border-radius: 48% 48% 1.25rem 1.25rem;
+  border: 1px solid rgba(255,178,156,.55);
+  background: #bd817b;
+  box-shadow: 16px 16px 0 -5px #a65e60;
+}
+.home-hero .hero-visual > div:nth-child(2) > div:first-child { border-radius: inherit; }
+.home-hero .hero-portrait { filter: sepia(.14) saturate(.78); }
+.home-hero .hero-note { border-color: #8e6268; background: #332536; border-radius: .5rem; }
+.home-hero .hero-social-link { border-radius: .5rem; border-color: #514458; }
+.home-hero .hero-rise.text-gray-400, .home-hero p.hero-rise { color: #cbbbc5; }
+.hero-kicker .hero-index {
+  border: 1px solid rgba(255,146,123,.5);
+  border-radius: .35rem;
+  padding: .45rem .65rem;
+  color: #ffad98;
+  font-family: ui-monospace, monospace;
+  font-size: .7rem;
+  letter-spacing: .08em;
+}
+.home-hero .btn-primary { background: #ff927b; color: #211a28; }
+.home-hero .btn-secondary { border-color: #a87576; color: #ffc4b3; }
+.home-hero .hero-visual .hero-float { transform-origin: center; }
+
+html[data-theme='light'] .page-enter:has(.nav-shell) .nav-shell {
+  background: rgba(250,242,233,.96);
+  border-color: #ddc8bc;
+}
+html[data-theme='light'] .page-enter:has(.nav-shell) .home-hero {
+  background: radial-gradient(ellipse at 90% 30%, #f4d2c2, transparent 42%), #faf2e9;
+}
+html[data-theme='light'] .home-hero h1 > span:first-child,
+html[data-theme='light'] .home-hero h1 > span:last-child { color: #38263a; }
+html[data-theme='light'] .home-hero p.hero-rise { color: #594952; }
+html[data-theme='light'] .home-hero .btn-secondary,
+html[data-theme='light'] .hero-kicker .hero-index { color: #854337; }
+html[data-theme='light'] .home-hero .hero-note { background: #faf2e9; border-color: #d3a998; }
+html[data-theme='light'] .page-enter:has(.nav-shell) .nav-link.is-active { color: #854337; }
+html[data-theme='light'] .page-enter:has(.nav-shell) .text-electric-400 { color: #854337; }
+html[data-theme='light'] .page-enter:has(.nav-shell) .bg-navy-900 { background-color: #faf2e9; }
+html[data-theme='light'] .page-enter:has(.nav-shell) .project-card,
+html[data-theme='light'] .page-enter:has(.nav-shell) .stats-panel { border-color: #dfc7b8; }
+html[data-theme='light'] .page-enter:has(.nav-shell) .contact-cta { background: #f2dfd1; }
+
+@media (max-width: 767px) {
+  .home-hero .hero-visual { max-width: 280px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader-symbol path { animation: none; stroke-dashoffset: 0; opacity: 1; }
+}
