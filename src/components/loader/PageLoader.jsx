@@ -77,9 +77,7 @@ export default function PageLoader({ ready = false, error = null, onRetry }) {
 
       <div className="page-loader__content">
         <div className="page-loader__monogram" aria-hidden="true">
-          <svg className="loader-symbol" viewBox="0 0 64 64" fill="none">
-            <path d="M14 45V19l18 17 18-17v26" pathLength="1" />
-          </svg>
+          <span className="loader-word">{'PRINCE'.split('').map((letter, index) => <span key={index} style={{ '--letter-index': index }}>{letter}</span>)}</span>
         </div>
 
         <div className="page-loader__brand">

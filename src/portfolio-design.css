@@ -9,7 +9,25 @@
 .page-loader[data-state='loading'] .page-loader__progress,
 .page-loader[data-state='loading'] .page-loader__status { display: none; }
 .page-loader .page-loader__content { animation: none; }
-.page-loader .page-loader__monogram { width: 88px; height: 88px; animation: none; }
+.page-loader .page-loader__monogram { width: auto; height: auto; animation: none; }
+.loader-word {
+  display: inline-flex;
+  gap: .06em;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(3rem, 11vw, 6rem);
+  font-weight: 700;
+  line-height: 1;
+  color: #ffad98;
+}
+.loader-word span {
+  display: inline-block;
+  animation: prince-letter 1400ms ease-in-out infinite;
+  animation-delay: calc(var(--letter-index) * 85ms);
+}
+@keyframes prince-letter {
+  0%, 65%, 100% { opacity: 1; transform: translateY(0); }
+  25% { opacity: .35; transform: translateY(-.12em); }
+}
 .loader-symbol { width: 100%; height: 100%; overflow: visible; }
 .loader-symbol path {
   stroke: #ff927b;
@@ -160,4 +178,5 @@ html[data-theme='light'] .page-enter:has(.nav-shell) .contact-cta { background: 
 }
 @media (prefers-reduced-motion: reduce) {
   .loader-symbol path { animation: none; stroke-dashoffset: 0; opacity: 1; }
+  .loader-word span { animation: none; }
 }
