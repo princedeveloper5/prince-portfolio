@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowDown, ArrowUpRight, Mail } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, Download, Mail } from 'lucide-react'
 import { FaFacebookF, FaGithub, FaInstagram, FaLinkedinIn } from 'react-icons/fa'
 import { api, isOfflineError } from '../api.js'
 import { SITE_CONTACT } from '../siteConfig.js'
@@ -21,6 +21,7 @@ export default function Hero() {
   const [content, setContent] = useState(DEFAULTS)
   const [location, setLocation] = useState(SITE_CONTACT.location)
   const [socials, setSocials] = useState([])
+  const [cvUrl, setCvUrl] = useState('')
   const [photoOk, setPhotoOk] = useState(true)
 
   useEffect(() => {
@@ -39,6 +40,7 @@ export default function Hero() {
             })
           }
           setLocation(about?.location?.trim() || SITE_CONTACT.location)
+          setCvUrl(about?.cvUrl || '')
           setSocials([
             { name: 'GitHub', href: about?.githubUrl, Icon: FaGithub },
             { name: 'LinkedIn', href: about?.linkedinUrl, Icon: FaLinkedinIn },
@@ -102,6 +104,9 @@ export default function Hero() {
             <Link to="/contact" className="btn-secondary">
               <Mail size={17} aria-hidden="true" /> Let’s talk
             </Link>
+            {cvUrl && <a href={cvUrl} download target="_blank" rel="noreferrer" className="btn-secondary">
+              <Download size={17} aria-hidden="true" /> Download CV
+            </a>}
           </div>
 
           <a href="#featured-work" className="hero-rise mt-12 inline-flex items-center gap-2 text-sm font-medium text-gray-400 transition hover:text-electric-400" style={{ '--hero-delay': '450ms' }}>

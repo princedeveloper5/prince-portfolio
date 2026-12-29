@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Share2 } from 'lucide-react'
+import { Share2, Maximize2, X } from 'lucide-react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Reveal from '../components/Reveal'
@@ -73,6 +73,25 @@ function ProjectVisual({ project }) {
       label={`${project.title} preview`}
     />
   )
+}
+
+function CaseStudyPreview({ project }) {
+  const dialog = useRef(null)
+  const [failed, setFailed] = useState(false)
+  return <div className="case-preview">
+    <ProjectVisual project={project} />
+    {project.image && !failed && <>
+      <button type="button" className="case-expand" onClick={() => dialog.current?.showModal()}>
+        <Maximize2 size={16} /> Expand preview
+      </button>
+      <dialog ref={dialog} className="case-dialog" onClick={event => { if (event.target === event.currentTarget) dialog.current?.close() }}>
+        <div className="case-dialog-content">
+          <button type="button" className="case-close" aria-label="Close preview" onClick={() => dialog.current?.close()}><X size={21} /></button>
+          <img src={project.image} alt={`${project.title} expanded preview`} onError={() => { setFailed(true); dialog.current?.close() }} />
+        </div>
+      </dialog>
+    </>}
+  </div>
 }
 
 function ExternalLinkIcon() {
@@ -269,10 +288,11 @@ function ProjectDetail({ project, notFound, loading }) {
       <h1 className="text-3xl md:text-5xl font-bold text-white mb-6">{project.title}</h1>
 
       <Reveal className="mb-8 overflow-hidden rounded-xl border border-navy-600 bg-white" y={24}>
-        <ProjectVisual project={project} />
+        <CaseStudyPreview key={project.id} project={project} />
       </Reveal>
 
       <Reveal className="mb-8" delay={80}>
+        <p className="highlight-kicker">Case study</p>
         <p className="text-lg leading-relaxed text-gray-300 whitespace-pre-line">{project.description}</p>
       </Reveal>
 

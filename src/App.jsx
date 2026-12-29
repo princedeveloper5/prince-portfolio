@@ -19,6 +19,7 @@ const ContactManagement = lazy(() => import('./pages/admin/ContactManagement.jsx
 const UsersManagement = lazy(() => import('./pages/admin/UsersManagement.jsx'))
 const SettingsPage = lazy(() => import('./pages/admin/SettingsPage.jsx'))
 const HomePageEditor = lazy(() => import('./pages/admin/HomePageEditor.jsx'))
+const HighlightsManagement = lazy(() => import('./pages/admin/HighlightsManagement.jsx'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage.jsx'))
 const ResetPassword = lazy(() => import('./pages/ResetPassword.jsx'))
 
@@ -148,6 +149,7 @@ function AnimatedRoutes() {
         <Route path="/admin/projects/add" element={<ProtectedRoute><ProjectsManagement /></ProtectedRoute>} />
         <Route path="/admin/skills" element={<ProtectedRoute><SkillsManagement /></ProtectedRoute>} />
         <Route path="/admin/about" element={<ProtectedRoute><AboutManagement /></ProtectedRoute>} />
+        <Route path="/admin/highlights" element={<ProtectedRoute><HighlightsManagement /></ProtectedRoute>} />
         <Route path="/admin/contact" element={<ProtectedRoute><ContactManagement /></ProtectedRoute>} />
         <Route path="/admin/users" element={<ProtectedRoute adminOnly><UsersManagement /></ProtectedRoute>} />
         <Route path="/admin/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />

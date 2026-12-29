@@ -4,6 +4,7 @@ import { FaFacebookF, FaGithub, FaInstagram, FaLinkedinIn, FaTwitter } from 'rea
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Reveal from '../components/Reveal'
+import PortfolioHighlights from '../components/PortfolioHighlights'
 import { api, isOfflineError } from '../api.js'
 import { SITE_CONTACT } from '../siteConfig.js'
 
@@ -118,20 +119,11 @@ export default function AboutPage() {
 
               <Reveal delay={220} y={16}>
                 {about.cvUrl ? (
-                  <a href={about.cvUrl} target="_blank" rel="noreferrer" className="btn-primary">
+                  <a href={about.cvUrl} download target="_blank" rel="noreferrer" className="btn-primary">
                     <Download className="w-4 h-4" />
                     Download CV
                   </a>
-                ) : (
-                  <span
-                    className="btn-primary opacity-50 cursor-not-allowed pointer-events-none"
-                    title="Add the CV file URL in Admin → About"
-                    aria-disabled="true"
-                  >
-                    <Download className="w-4 h-4" />
-                    Download CV
-                  </span>
-                )}
+                ) : null}
               </Reveal>
 
               {SOCIALS.some(([, field]) => about[field]) && (
@@ -177,6 +169,7 @@ export default function AboutPage() {
         </div>
       </main>
 
+      <PortfolioHighlights />
       <Footer />
     </div>
   )

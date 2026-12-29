@@ -443,6 +443,10 @@ db.serialize(() => {
     day TEXT PRIMARY KEY,
     visits INTEGER NOT NULL DEFAULT 0
   )`);
+  db.run(`CREATE TABLE IF NOT EXISTS portfolio_highlights (
+    id INTEGER PRIMARY KEY,
+    content TEXT NOT NULL DEFAULT '{}'
+  )`);
   db.run(`CREATE TABLE IF NOT EXISTS messages (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT,
@@ -797,6 +801,34 @@ app.post('/api/password-reset/complete', limitRequests({ windowMs: 15 * 60 * 100
 }));
 
 // ---------- projects ----------
+const highlightFields = {
+  timeline: ['title', 'organization', 'date', 'description'],
+  certificates: ['title', 'issuer', 'date', 'url'],
+  testimonials: ['name', 'role', 'quote'],
+};
+const normalizeHighlights = (input = {}) => Object.fromEntries(
+  Object.entries(highlightFields).map(([group, fields]) => [
+    group,
+    (Array.isArray(input[group]) ? input[group] : []).slice(0, 50).map((entry) =>
+      Object.fromEntries(fields.map((field) => [field, String(entry?.[field] || '').trim().slice(0, 3000)]))
+    ).filter((entry) => entry[fields[0]]),
+  ])
+);
+app.get('/api/portfolio-highlights', asyncRoute(async (req, res) => {
+  const row = await get('SELECT content FROM portfolio_highlights WHERE id = 1');
+  let content = {};
+  try { content = JSON.parse(row?.content || '{}'); } catch { /* Use empty highlights. */ }
+  res.json(normalizeHighlights(content));
+}));
+app.put('/api/portfolio-highlights', requireAuth, asyncRoute(async (req, res) => {
+  const content = normalizeHighlights(req.body || {});
+  if (content.certificates.some((item) => item.url && !/^https?:\/\//i.test(item.url))) {
+    return res.status(400).json({ error: 'Certificate links must start with https:// or http://.' });
+  }
+  await run('INSERT OR REPLACE INTO portfolio_highlights (id, content) VALUES (1, ?)', [JSON.stringify(content)]);
+  res.json(content);
+}));
+
 app.get('/api/projects', asyncRoute(async (req, res) => {
   const rows = await all('SELECT * FROM projects ORDER BY created_at DESC, id DESC');
   res.json(rows.map((row) => row.status === 'Published' ? projectToJson(row) : {

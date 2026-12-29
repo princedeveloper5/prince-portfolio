@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { LayoutDashboard, Bell, Code, ExternalLink, Folder, Home, Mail, Menu, Settings, User, Users, X, LogOut } from 'lucide-react'
+import { LayoutDashboard, Bell, Code, ExternalLink, Folder, Home, Mail, Menu, Settings, User, Users, X, LogOut, Award } from 'lucide-react'
 import { useAuth } from '../../AuthContext.jsx'
 import { api } from '../../api.js'
 import { PREFS_EVENT, readPrefs } from '../../adminPrefs.js'
@@ -12,6 +12,7 @@ const menuItems = [
   { icon: Folder, label: 'Projects', path: '/admin/projects' },
   { icon: Code, label: 'Skills', path: '/admin/skills' },
   { icon: User, label: 'Profile & links', path: '/admin/about' },
+  { icon: Award, label: 'Portfolio highlights', path: '/admin/highlights' },
   { icon: Mail, label: 'Messages', path: '/admin/contact' },
   { icon: Users, label: 'Users', path: '/admin/users', adminOnly: true },
   { icon: Settings, label: 'Settings', path: '/admin/settings' },
