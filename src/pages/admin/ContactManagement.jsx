@@ -12,6 +12,25 @@ export default function ContactManagement() {
   const [openId, setOpenId] = useState(null)
   // Inline feedback for per-message action failures (no blocking alerts).
   const [actionError, setActionError] = useState('')
+  const [replyId, setReplyId] = useState(null)
+  const [replyText, setReplyText] = useState('')
+  const [sending, setSending] = useState(false)
+
+  const sendReply = async (msg) => {
+    setActionError('')
+    if (!replyText.trim()) return
+    setSending(true)
+    try {
+      const reply = await api(`/api/messages/${msg.id}/reply`, { method: 'POST', auth: true, body: { body: replyText.trim() } })
+      setMessages(prev => prev.map(m => m.id === msg.id ? { ...m, replies: [...(m.replies || []), reply] } : m))
+      setReplyId(null)
+      setReplyText('')
+    } catch (err) {
+      setActionError(err.message || 'Could not send the reply. Your draft is still here.')
+    } finally {
+      setSending(false)
+    }
+  }
 
   const load = async () => {
     setLoading(true)
@@ -165,12 +184,24 @@ export default function ContactManagement() {
                       </div>
                     </div>
                     {msg.email && openId === msg.id && (
-                      <a
-                        href={`mailto:${msg.email}?subject=${encodeURIComponent(`Re: ${msg.subject || 'your message'}`)}`}
-                        className="inline-block mt-3 ml-4 px-3 py-1.5 text-xs bg-blue-600 hover:bg-blue-700 text-white rounded-lg"
-                      >
-                        Reply to {msg.name}
-                      </a>
+                      <div className="mt-3 ml-4 space-y-3">
+                        {(msg.replies || []).map(reply => (
+                          <div key={reply.id} className="rounded-lg border border-blue-500/20 p-3 text-sm text-slate-300">
+                            <p className="mb-1 text-xs text-cyan-300">Reply sent · {formatDate(reply.createdAt)}</p>
+                            <p className="whitespace-pre-wrap">{reply.body}</p>
+                          </div>
+                        ))}
+                        {replyId === msg.id ? (
+                          <form onSubmit={e => { e.preventDefault(); sendReply(msg) }} className="space-y-2">
+                            <label className="block text-sm text-slate-300" htmlFor={`reply-${msg.id}`}>Email reply to {msg.email}</label>
+                            <textarea id={`reply-${msg.id}`} value={replyText} onChange={e => setReplyText(e.target.value)} maxLength={10000} required rows={4} className="w-full rounded-lg border border-blue-500/30 bg-[#050B18] p-3 text-white" />
+                            <button disabled={sending || !replyText.trim()} className="rounded-lg bg-blue-600 px-3 py-2 text-sm text-white disabled:opacity-50">{sending ? 'Sending…' : 'Send reply'}</button>
+                            <button type="button" disabled={sending} onClick={() => { setReplyId(null); setReplyText('') }} className="ml-3 text-sm text-slate-400">Cancel</button>
+                          </form>
+                        ) : (
+                          <button type="button" disabled={sending} onClick={() => { setActionError(''); setReplyId(msg.id); setReplyText('') }} className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs text-white">Reply to {msg.name}</button>
+                        )}
+                      </div>
                     )}
                   </motion.div>
                 ))}

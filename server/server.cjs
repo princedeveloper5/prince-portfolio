@@ -452,6 +452,12 @@ db.serialize(() => {
     read INTEGER DEFAULT 0,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   )`);
+  db.run(`CREATE TABLE IF NOT EXISTS message_replies (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    message_id INTEGER NOT NULL,
+    body TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )`);
   db.run(`CREATE TABLE IF NOT EXISTS counters (
     key TEXT PRIMARY KEY,
     value INTEGER DEFAULT 0
@@ -1136,7 +1142,25 @@ app.post('/api/messages', limitRequests({ windowMs: 15 * 60 * 1000, max: 6, mess
 
 app.get('/api/messages', requireAuth, asyncRoute(async (req, res) => {
   const rows = await all('SELECT * FROM messages ORDER BY created_at DESC, id DESC');
-  res.json(rows.map(messageToJson));
+  const replies = await all('SELECT * FROM message_replies ORDER BY created_at ASC, id ASC');
+  res.json(rows.map(row => ({ ...messageToJson(row), replies: replies.filter(reply => reply.message_id === row.id).map(reply => ({ id: reply.id, body: reply.body, createdAt: reply.created_at })) })));
+}));
+
+app.post('/api/messages/:id/reply', requireAuth, asyncRoute(async (req, res) => {
+  const message = await get('SELECT * FROM messages WHERE id = ?', [req.params.id]);
+  if (!message) return res.status(404).json({ error: 'Message not found' });
+  const body = String(req.body?.body || '').trim();
+  if (!body || body.length > 10000) return res.status(400).json({ error: 'Enter a reply of up to 10,000 characters.' });
+  if (!emailConfigured) return res.status(503).json({ error: 'Email delivery is not configured.' });
+  await sendEmail({
+    from: process.env.RESEND_FROM || process.env.SMTP_FROM || process.env.SMTP_USER,
+    to: message.email,
+    subject: `Re: ${String(message.subject || 'Your portfolio message').replace(/[\r\n]/g, ' ')}`,
+    text: body,
+  });
+  const result = await run('INSERT INTO message_replies (message_id, body) VALUES (?, ?)', [message.id, body]);
+  const reply = await get('SELECT * FROM message_replies WHERE id = ?', [result.lastID]);
+  res.status(201).json({ id: reply.id, body: reply.body, createdAt: reply.created_at });
 }));
 
 app.get('/api/messages/unread-count', requireAuth, asyncRoute(async (req, res) => {
