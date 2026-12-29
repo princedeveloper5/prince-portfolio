@@ -20,7 +20,7 @@ if (window.location.hash.startsWith('#/')) {
 
 function Root() {
   const { ready, error, retry, markContentLoaded, markContentError } = useAppReady({
-    minDelay: 320,
+    minDelay: 2500,
     maxWait: 1200,
     contentTimeout: 8000,
   })
