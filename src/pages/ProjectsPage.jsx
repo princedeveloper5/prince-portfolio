@@ -245,6 +245,15 @@ function ProjectDetail({ project, notFound, loading }) {
 
   const isDraft = project.status !== 'Published'
 
+  if (isDraft) return (
+    <div className="rounded-xl border border-navy-600 bg-navy-800 p-8 text-center">
+      <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-electric-400">Coming soon</p>
+      <h1 className="mb-3 text-3xl font-bold text-white">{project.title}</h1>
+      <p className="mb-6 text-gray-400">This project is still in progress. Check back for details.</p>
+      <Link to="/projects" className="btn-secondary text-sm">← Back to all projects</Link>
+    </div>
+  )
+
   return (
     <article className="max-w-4xl">
       <Link
@@ -253,12 +262,6 @@ function ProjectDetail({ project, notFound, loading }) {
       >
         ← All projects
       </Link>
-
-      {isDraft && (
-        <div role="status" className="mb-6 rounded-lg border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm text-amber-200">
-          This project is still a <strong>draft</strong>, so it is hidden from the public project list.
-        </div>
-      )}
 
       <p className="text-xs uppercase tracking-widest text-electric-400 mb-3">
         {project.category}{project.date ? ` · ${project.date}` : ''}
@@ -373,10 +376,7 @@ export default function ProjectsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query, activeFilter, id])
 
-  const published = useMemo(
-    () => allProjects.filter((project) => project.status === 'Published'),
-    [allProjects],
-  )
+  const published = allProjects
 
   const filters = useMemo(
     () => ['All', ...new Set(published.map((project) => project.category.trim()).filter(Boolean))],
@@ -551,17 +551,19 @@ export default function ProjectsPage() {
                       <article className="project-showcase-card hover-lift group flex h-full flex-col overflow-hidden rounded-2xl border border-navy-600/80 bg-gradient-to-b from-navy-800 to-navy-900 transition-all duration-300 hover:border-electric-400/50 hover:shadow-xl hover:shadow-electric-400/10">
                         <div className="p-3 pb-0">
                           <div className="project-showcase-card__visual relative aspect-[16/10] overflow-hidden rounded-xl border border-navy-600 bg-navy-900">
-                            <ProjectVisual project={project} />
+                            {project.status === 'Published' ? <ProjectVisual project={project} /> : (
+                              <div className="flex h-full items-center justify-center bg-gradient-to-br from-navy-700 to-navy-900 text-electric-400"><FolderIcon /></div>
+                            )}
                             <span className="absolute bottom-3 left-3 rounded-full border border-white/15 bg-navy-900/80 px-3 py-1 text-[11px] font-medium text-white backdrop-blur">{project.category}</span>
                           </div>
                         </div>
 
                         <div className="flex flex-1 flex-col px-6 pb-6 pt-5">
-                          <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-electric-400">Selected work <span className="ml-1 text-slate-500">/ {String(index + 1).padStart(2, '0')}</span></p>
+                          <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-electric-400">{project.status === 'Published' ? 'Selected work' : 'Coming soon'} <span className="ml-1 text-slate-500">/ {String(index + 1).padStart(2, '0')}</span></p>
                           <h2 className="text-xl font-semibold tracking-tight text-white mb-2 group-hover:text-electric-400 transition-colors duration-200">
                             {project.title}
                           </h2>
-                          <p className="text-gray-400 text-sm mb-4 leading-relaxed">{project.description}</p>
+                          <p className="text-gray-400 text-sm mb-4 leading-relaxed">{project.status === 'Published' ? project.description : 'This project is in progress. Check back soon.'}</p>
 
                           <div className="flex flex-wrap gap-2 mb-5">
                             {project.technologies.map((tech) => (
@@ -574,7 +576,7 @@ export default function ProjectsPage() {
                             ))}
                           </div>
 
-                          <div className="mt-auto flex flex-wrap items-center gap-3 border-t border-navy-600/70 pt-5">
+                          {project.status === 'Published' && <div className="mt-auto flex flex-wrap items-center gap-3 border-t border-navy-600/70 pt-5">
                             <button
                               type="button"
                               onClick={() => navigate(`/projects/${project.id}`)}
@@ -590,7 +592,7 @@ export default function ProjectsPage() {
                               <GithubIcon />
                               GitHub
                             </ProjectLink>}
-                          </div>
+                          </div>}
                         </div>
                       </article>
                     </Reveal>

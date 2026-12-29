@@ -798,8 +798,11 @@ app.post('/api/password-reset/complete', limitRequests({ windowMs: 15 * 60 * 100
 
 // ---------- projects ----------
 app.get('/api/projects', asyncRoute(async (req, res) => {
-  const rows = await all("SELECT * FROM projects WHERE status = 'Published' ORDER BY created_at DESC, id DESC");
-  res.json(rows.map(projectToJson));
+  const rows = await all('SELECT * FROM projects ORDER BY created_at DESC, id DESC');
+  res.json(rows.map((row) => row.status === 'Published' ? projectToJson(row) : {
+    id: row.id, title: row.title, category: row.category || 'Web Apps',
+    status: 'Draft', createdAt: row.created_at,
+  }));
 }));
 
 app.get('/api/admin/projects', requireAuth, asyncRoute(async (req, res) => {
