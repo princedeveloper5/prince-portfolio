@@ -12,13 +12,10 @@ export default function ContactManagement() {
   const [openId, setOpenId] = useState(null)
   // Inline feedback for per-message action failures (no blocking alerts).
   const [actionError, setActionError] = useState('')
-  const [replyId, setReplyId] = useState(null)
-  const [replyText, setReplyText] = useState('')
   const gmailReplyUrl = (msg) => {
     const params = new URLSearchParams({
       view: 'cm', fs: '1', to: msg.email,
       su: `Re: ${msg.subject || 'Your portfolio message'}`,
-      body: replyText.trim(),
     })
     return `https://mail.google.com/mail/?${params}`
   }
@@ -174,25 +171,15 @@ export default function ContactManagement() {
                         </button>
                       </div>
                     </div>
-                    {msg.email && openId === msg.id && (
+                    {msg.email && (
                       <div className="mt-3 ml-4 space-y-3">
-                        {(msg.replies || []).map(reply => (
+                        {openId === msg.id && (msg.replies || []).map(reply => (
                           <div key={reply.id} className="rounded-lg border border-blue-500/20 p-3 text-sm text-slate-300">
                             <p className="mb-1 text-xs text-cyan-300">Reply sent · {formatDate(reply.createdAt)}</p>
                             <p className="whitespace-pre-wrap">{reply.body}</p>
                           </div>
                         ))}
-                        {replyId === msg.id ? (
-                          <div className="space-y-2">
-                            <label className="block text-sm text-slate-300" htmlFor={`reply-${msg.id}`}>Email reply to {msg.email}</label>
-                            <textarea id={`reply-${msg.id}`} value={replyText} onChange={e => setReplyText(e.target.value)} maxLength={10000} required rows={4} className="w-full rounded-lg border border-blue-500/30 bg-[#050B18] p-3 text-white" />
-                            {replyText.trim() && <a href={gmailReplyUrl(msg)} target="_blank" rel="noopener noreferrer" className="inline-block rounded-lg bg-blue-600 px-3 py-2 text-sm text-white">Open in Gmail</a>}
-                            <button type="button" onClick={() => { setReplyId(null); setReplyText('') }} className="ml-3 text-sm text-slate-400">Cancel</button>
-                            <p className="text-xs text-slate-500">Review and send your reply in Gmail.</p>
-                          </div>
-                        ) : (
-                          <button type="button" onClick={() => { setActionError(''); setReplyId(msg.id); setReplyText('') }} className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs text-white">Reply to {msg.name}</button>
-                        )}
+                        <a href={gmailReplyUrl(msg)} target="_blank" rel="noopener noreferrer" className="inline-block rounded-lg bg-blue-600 px-3 py-1.5 text-xs text-white">Reply to {msg.name}</a>
                       </div>
                     )}
                   </motion.div>
