@@ -14,22 +14,13 @@ export default function ContactManagement() {
   const [actionError, setActionError] = useState('')
   const [replyId, setReplyId] = useState(null)
   const [replyText, setReplyText] = useState('')
-  const [sending, setSending] = useState(false)
-
-  const sendReply = async (msg) => {
-    setActionError('')
-    if (!replyText.trim()) return
-    setSending(true)
-    try {
-      const reply = await api(`/api/messages/${msg.id}/reply`, { method: 'POST', auth: true, body: { body: replyText.trim() } })
-      setMessages(prev => prev.map(m => m.id === msg.id ? { ...m, replies: [...(m.replies || []), reply] } : m))
-      setReplyId(null)
-      setReplyText('')
-    } catch (err) {
-      setActionError(err.message || 'Could not send the reply. Your draft is still here.')
-    } finally {
-      setSending(false)
-    }
+  const gmailReplyUrl = (msg) => {
+    const params = new URLSearchParams({
+      view: 'cm', fs: '1', to: msg.email,
+      su: `Re: ${msg.subject || 'Your portfolio message'}`,
+      body: replyText.trim(),
+    })
+    return `https://mail.google.com/mail/?${params}`
   }
 
   const load = async () => {
@@ -192,14 +183,15 @@ export default function ContactManagement() {
                           </div>
                         ))}
                         {replyId === msg.id ? (
-                          <form onSubmit={e => { e.preventDefault(); sendReply(msg) }} className="space-y-2">
+                          <div className="space-y-2">
                             <label className="block text-sm text-slate-300" htmlFor={`reply-${msg.id}`}>Email reply to {msg.email}</label>
                             <textarea id={`reply-${msg.id}`} value={replyText} onChange={e => setReplyText(e.target.value)} maxLength={10000} required rows={4} className="w-full rounded-lg border border-blue-500/30 bg-[#050B18] p-3 text-white" />
-                            <button disabled={sending || !replyText.trim()} className="rounded-lg bg-blue-600 px-3 py-2 text-sm text-white disabled:opacity-50">{sending ? 'Sending…' : 'Send reply'}</button>
-                            <button type="button" disabled={sending} onClick={() => { setReplyId(null); setReplyText('') }} className="ml-3 text-sm text-slate-400">Cancel</button>
-                          </form>
+                            {replyText.trim() && <a href={gmailReplyUrl(msg)} target="_blank" rel="noopener noreferrer" className="inline-block rounded-lg bg-blue-600 px-3 py-2 text-sm text-white">Open in Gmail</a>}
+                            <button type="button" onClick={() => { setReplyId(null); setReplyText('') }} className="ml-3 text-sm text-slate-400">Cancel</button>
+                            <p className="text-xs text-slate-500">Review and send your reply in Gmail.</p>
+                          </div>
                         ) : (
-                          <button type="button" disabled={sending} onClick={() => { setActionError(''); setReplyId(msg.id); setReplyText('') }} className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs text-white">Reply to {msg.name}</button>
+                          <button type="button" onClick={() => { setActionError(''); setReplyId(msg.id); setReplyText('') }} className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs text-white">Reply to {msg.name}</button>
                         )}
                       </div>
                     )}
