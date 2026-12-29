@@ -346,3 +346,54 @@ html[data-theme='light'] .studio-link.is-current::after { background: #a54d3c; }
 @media (prefers-reduced-motion: reduce) {
   .studio-link, .studio-link::after { transition: none; }
 }
+
+/* Social profiles beside the introduction */
+.studio-header { border-bottom: 0; }
+.studio-link::after { content: none; }
+.studio-link.is-current { color: var(--nav-accent); }
+html[data-theme='light'] .studio-link.is-current { color: #854337; }
+.hero-layout { display: grid; grid-template-columns: minmax(0, 1fr); }
+.hero-layout:has(.hero-social-rail) {
+  grid-template-columns: 42px minmax(0, 1fr);
+  column-gap: clamp(18px, 3vw, 46px);
+}
+.hero-content-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 40px;
+}
+.hero-social-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.hero-rail-link {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #674653;
+  border-radius: 12px;
+  background: #332536;
+  color: #ffb29c;
+  transition: background .2s ease, color .2s ease, transform .2s ease;
+}
+.hero-rail-link:hover { background: #ffad98; color: #271c30; transform: translateX(3px); }
+.hero-rail-link:focus-visible { outline: 2px solid #ffad98; outline-offset: 3px; }
+html[data-theme='light'] .hero-rail-link { background: #f4dfd2; border-color: #d4ad9b; color: #854337; }
+html[data-theme='light'] .hero-rail-link:hover { background: #ffad98; color: #271c30; }
+@media (min-width: 1024px) {
+  .hero-content-grid { grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: clamp(28px, 4vw, 64px); }
+}
+@media (max-width: 639px) {
+  .hero-layout:has(.hero-social-rail) { grid-template-columns: 32px minmax(0, 1fr); column-gap: 12px; }
+  .hero-social-rail { justify-content: flex-start; padding-top: 4px; gap: 9px; }
+  .hero-rail-link { width: 32px; height: 34px; border-radius: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-rail-link { transition: none; }
+  .hero-rail-link:hover { transform: none; }
+}

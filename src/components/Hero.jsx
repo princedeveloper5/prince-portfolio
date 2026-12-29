@@ -64,7 +64,18 @@ export default function Hero() {
       <div aria-hidden="true" className="hero-grid absolute inset-0 -z-10" />
       <div aria-hidden="true" className="absolute -right-24 top-20 -z-10 h-72 w-72 rounded-full bg-electric-500/10 blur-[100px] sm:h-96 sm:w-96" />
 
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16">
+      <div className="hero-layout mx-auto max-w-7xl">
+        {socials.length > 0 && (
+          <aside className="hero-social-rail" aria-label="Social profiles">
+            {socials.map(({ name, href, Icon }) => (
+              <a key={name} href={href} target="_blank" rel="noopener noreferrer"
+                className="hero-rail-link" aria-label={`${name} profile (opens in a new tab)`} title={name}>
+                <Icon size={19} aria-hidden="true" />
+              </a>
+            ))}
+          </aside>
+        )}
+        <div className="hero-content-grid">
         <div className="relative z-10 order-1">
           <div className="hero-rise hero-kicker mb-7 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-semibold uppercase tracking-[0.18em] text-gray-400 sm:text-sm" style={{ '--hero-delay': '30ms' }}>
             <span className="hero-index" aria-hidden="true">01 / INTRO</span>
@@ -97,25 +108,6 @@ export default function Hero() {
             Scroll to explore <ArrowDown size={15} aria-hidden="true" />
           </a>
 
-          {socials.length > 0 && (
-            <div className="hero-rise mt-8 flex flex-wrap items-center gap-2" style={{ '--hero-delay': '490ms' }}>
-              <span className="mr-1 text-xs font-semibold uppercase tracking-[0.16em] text-gray-500">Find me on</span>
-              {socials.map(({ name, href, Icon }) => (
-                <a
-                  key={name}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hero-social-link"
-                  aria-label={`${name} profile (opens in a new tab)`}
-                >
-                  <Icon size={16} aria-hidden="true" />
-                  <span>{name}</span>
-                  <ArrowUpRight size={13} aria-hidden="true" />
-                </a>
-              ))}
-            </div>
-          )}
         </div>
 
         <div className="hero-visual relative order-2 mx-auto w-full max-w-[280px] sm:max-w-[350px] lg:max-w-[420px] lg:justify-self-end">
@@ -148,6 +140,7 @@ export default function Hero() {
             <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-gray-400">Based in</span>
             <span className="mt-1 block text-sm font-semibold text-white">{location}</span>
           </div>
+        </div>
         </div>
       </div>
     </section>
