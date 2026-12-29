@@ -15,6 +15,7 @@ async function prepareBucket() {
   if (!client) return;
   const { data, error } = await client.storage.getBucket(bucket);
   if (!error && data) return;
+  if (error && Number(error.statusCode || error.status) !== 404) throw error;
   const result = await client.storage.createBucket(bucket, { public: true, fileSizeLimit: 10 * 1024 * 1024 });
   if (result.error && !/already exists/i.test(result.error.message)) throw result.error;
 }

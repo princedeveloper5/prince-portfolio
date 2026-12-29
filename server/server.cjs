@@ -1371,10 +1371,12 @@ app.use((err, req, res, next) => {
 });
 
 startupReady
-  .then(() => {
-    return cloudStorage.prepareBucket();
-  })
-  .then(() => {
+  .then(async () => {
+    try {
+      await cloudStorage.prepareBucket();
+    } catch (err) {
+      console.error('[storage] bucket preparation failed; uploads may be unavailable until storage reconnects:', err.message);
+    }
     app.listen(PORT, () => {
       console.log(`[server] API listening on http://localhost:${PORT}`);
       console.log(`[server] uploads -> ${UPLOAD_DIR}`);
