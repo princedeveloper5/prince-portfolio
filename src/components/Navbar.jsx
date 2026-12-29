@@ -55,6 +55,14 @@ export default function Navbar() {
     return () => window.removeEventListener('keydown', close)
   }, [])
   useEffect(() => {
+    if (!socialOpen) return
+    const closeOutside = event => {
+      if (!event.target.closest('.studio-social-wrap')) setSocialOpen(false)
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    return () => document.removeEventListener('pointerdown', closeOutside)
+  }, [socialOpen])
+  useEffect(() => {
     if (!open) return
     const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -97,7 +105,7 @@ export default function Navbar() {
           <button type="button" className="studio-tool" aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`} onClick={() => setTheme(v => v === 'dark' ? 'light' : 'dark')}>
             {theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
           </button>
-          <Link to="/contact" className="studio-contact">Let’s talk <ArrowUpRight size={17} aria-hidden="true" /></Link>
+          <NavLink to="/contact" className="studio-contact">Let’s talk <ArrowUpRight size={17} aria-hidden="true" /></NavLink>
           <button type="button" className="studio-tool studio-menu-toggle" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="studio-mobile-nav" onClick={() => { setOpen(v => !v); setSocialOpen(false) }}>
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
@@ -106,9 +114,9 @@ export default function Navbar() {
       {open && <>
         <button className="studio-backdrop" aria-label="Close menu" onClick={() => setOpen(false)} />
         <nav id="studio-mobile-nav" className="studio-mobile-nav" aria-label="Mobile navigation">
-          {[...pages, { name: 'Contact', path: '/contact' }].map(({ name: label, path }, i) => (
+          {[...pages, { name: 'Contact', path: '/contact' }].map(({ name: label, path }) => (
             <NavLink key={path} to={path} end={path === '/'} onClick={() => setOpen(false)} className={({ isActive }) => `studio-mobile-link${isActive ? ' is-current' : ''}`}>
-              <span className="studio-mobile-index">0{i + 1}</span>{label}<ArrowUpRight size={17} aria-hidden="true" />
+              {label}<ArrowUpRight size={17} aria-hidden="true" />
             </NavLink>
           ))}
           {socials.length > 0 && <div className="studio-mobile-socials">{socialItems}</div>}
